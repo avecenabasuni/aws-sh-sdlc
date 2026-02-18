@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AWS Native Services for Software House SDLC</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,400&family=Syne:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:        #080E17;
+  --surface:   #0C1520;
+  --panel:     #101E2E;
+  --border:    #1A2F47;
+  --border2:   #243D59;
+  --orange:    #FF9900;
+  --orange-g:  rgba(255,153,0,0.08);
+  --impl:      #38BDF8;
+  --impl-g:    rgba(56,189,248,0.07);
+  --impl-glow: rgba(56,189,248,0.18);
+  --test:      #4ADE80;
+  --test-g:    rgba(74,222,128,0.07);
+  --test-glow: rgba(74,222,128,0.18);
+  --maint:     #C084FC;
+  --maint-g:   rgba(192,132,252,0.07);
+  --maint-glow:rgba(192,132,252,0.18);
+  --text:      #CBD5E1;
+  --muted:     #4D6B87;
+  --faint:     #1E3048;
+}
+*,*::before,*::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Syne', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(56,189,248,0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(56,189,248,0.025) 1px, transparent 1px);
+  background-size: 48px 48px;
+  pointer-events: none;
+  z-index: 0;
+}
+.hero {
+  position: relative;
+  padding: 64px 64px 56px;
+  border-bottom: 1px solid var(--border);
+  overflow: hidden;
+  z-index: 1;
+}
+.hero::after {
+  content: '';
+  position: absolute;
+  top: -120px; right: -80px;
+  width: 600px; height: 600px;
+  background: radial-gradient(circle, rgba(255,153,0,0.07) 0%, transparent 65%);
+  pointer-events: none;
+}
+.hero-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+.hero-kicker-line { width: 32px; height: 2px; background: var(--orange); }
+.hero-kicker span {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 3px;
+  color: var(--orange);
+  text-transform: uppercase;
+}
+.hero h1 {
+  font-size: clamp(28px, 4vw, 48px);
+  font-weight: 800;
+  line-height: 1.1;
+  color: #fff;
+  max-width: 680px;
+  margin-bottom: 16px;
+}
+.hero h1 em { font-style: normal; color: var(--orange); }
+.hero-sub {
+  font-size: 15px;
+  color: var(--muted);
+  max-width: 520px;
+  line-height: 1.6;
+  font-weight: 400;
+  margin-bottom: 32px;
+}
+.hero-tags { display: flex; gap: 10px; flex-wrap: wrap; }
+.tag {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 2px;
+  padding: 6px 14px;
+  border-radius: 2px;
+  text-transform: uppercase;
+  border: 1px solid;
+}
+.tag-impl  { color: var(--impl);  border-color: var(--impl);  background: var(--impl-g); }
+.tag-test  { color: var(--test);  border-color: var(--test);  background: var(--test-g); }
+.tag-maint { color: var(--maint); border-color: var(--maint); background: var(--maint-g);}
+.section {
+  position: relative;
+  padding: 56px 64px;
+  border-bottom: 1px solid var(--border);
+  z-index: 1;
+}
+.section-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 36px;
+}
+.section-head-line {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, var(--border2) 0%, transparent 100%);
+}
+.section-head h2 {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 3px;
+  color: var(--orange);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.section-head-dot {
+  width: 5px; height: 5px;
+  border-radius: 50%;
+  background: var(--orange);
+  flex-shrink: 0;
+}
+.pipeline {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 28px 32px;
+  overflow: hidden;
+}
+.pipe-row {
+  display: grid;
+  grid-template-columns: 130px 1fr;
+  align-items: center;
+  min-height: 60px;
+}
+.pipe-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  padding-right: 20px;
+  text-align: right;
+  flex-shrink: 0;
+}
+.pipe-label-impl  { color: var(--impl); }
+.pipe-label-test  { color: var(--test); }
+.pipe-label-maint { color: var(--maint);}
+.pipe-label-shared{ color: var(--orange);}
+.pipe-track {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  border-left: 2px solid var(--border2);
+  padding: 10px 0 10px 24px;
+}
+.pipe-node {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 13px;
+  border-radius: 4px;
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  font-weight: 500;
+  white-space: nowrap;
+  border: 1px solid;
+  transition: transform 0.2s, box-shadow 0.2s;
+  cursor: default;
+}
+.pipe-node:hover { transform: translateY(-2px); }
+.pipe-node.impl   { background: var(--impl-g);  border-color: rgba(56,189,248,0.3);  color: var(--impl); }
+.pipe-node.impl:hover  { box-shadow: 0 4px 20px var(--impl-glow); }
+.pipe-node.test   { background: var(--test-g);  border-color: rgba(74,222,128,0.3);  color: var(--test); }
+.pipe-node.test:hover  { box-shadow: 0 4px 20px var(--test-glow); }
+.pipe-node.maint  { background: var(--maint-g); border-color: rgba(192,132,252,0.3); color: var(--maint);}
+.pipe-node.maint:hover { box-shadow: 0 4px 20px var(--maint-glow);}
+.pipe-node.shared { background: var(--orange-g);border-color: rgba(255,153,0,0.3);   color: var(--orange);}
+.pipe-node.shared:hover{ box-shadow: 0 4px 20px rgba(255,153,0,0.18);}
+.pipe-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+.pipe-dot.impl   { background: var(--impl); }
+.pipe-dot.test   { background: var(--test); }
+.pipe-dot.maint  { background: var(--maint);}
+.pipe-dot.shared { background: var(--orange);}
+.pipe-arrow { color: var(--border2); font-size: 14px; flex-shrink: 0; margin: 0 2px; }
+.pipe-divider {
+  grid-column: 1 / -1;
+  height: 1px;
+  margin: 4px 0;
+  background: linear-gradient(90deg, transparent 0%, var(--faint) 20%, var(--faint) 80%, transparent 100%);
+}
+.pipe-divider.dashed { background: none; border-top: 1px dashed var(--faint); }
+.phase-block { margin-bottom: 48px; }
+.phase-block:last-child { margin-bottom: 0; }
+.phase-header {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 18px 24px;
+  border-radius: 8px 8px 0 0;
+  border: 1px solid;
+  border-bottom: none;
+}
+.phase-header.impl  { background: linear-gradient(90deg, var(--impl-g)  0%, transparent 80%); border-color: rgba(56,189,248,0.25); }
+.phase-header.test  { background: linear-gradient(90deg, var(--test-g)  0%, transparent 80%); border-color: rgba(74,222,128,0.25); }
+.phase-header.maint { background: linear-gradient(90deg, var(--maint-g) 0%, transparent 80%); border-color: rgba(192,132,252,0.25);}
+.phase-icon {
+  width: 44px; height: 44px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: var(--bg);
+  border: 1px solid var(--border2);
+}
+.phase-icon svg { width: 22px; height: 22px; }
+.phase-title { font-size: 19px; font-weight: 700; color: #fff; }
+.phase-sub { font-size: 12px; color: var(--muted); margin-top: 3px; font-weight: 400; }
+.phase-body {
+  background: var(--surface);
+  border: 1px solid;
+  border-top: none;
+  border-radius: 0 0 8px 8px;
+  padding: 24px;
+}
+.phase-body.impl  { border-color: rgba(56,189,248,0.25); }
+.phase-body.test  { border-color: rgba(74,222,128,0.25); }
+.phase-body.maint { border-color: rgba(192,132,252,0.25);}
+.services-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+  gap: 14px;
+}
+.svc-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 18px 18px 16px;
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.25s, box-shadow 0.25s, transform 0.2s;
+}
+.svc-card:hover { transform: translateY(-3px); }
+.svc-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.25s;
+  border-radius: 6px;
+}
+.svc-card:hover::before { opacity: 1; }
+.svc-card.impl::before  { background: linear-gradient(135deg, var(--impl-g)  0%, transparent 60%); }
+.svc-card.test::before  { background: linear-gradient(135deg, var(--test-g)  0%, transparent 60%); }
+.svc-card.maint::before { background: linear-gradient(135deg, var(--maint-g) 0%, transparent 60%); }
+.svc-card.impl:hover  { border-color: rgba(56,189,248,0.45);  box-shadow: 0 8px 32px var(--impl-glow); }
+.svc-card.test:hover  { border-color: rgba(74,222,128,0.45);  box-shadow: 0 8px 32px var(--test-glow); }
+.svc-card.maint:hover { border-color: rgba(192,132,252,0.45); box-shadow: 0 8px 32px var(--maint-glow);}
+.svc-accent {
+  position: absolute;
+  top: 0; left: 0;
+  width: 3px; height: 100%;
+  border-radius: 6px 0 0 6px;
+}
+.svc-accent.impl  { background: var(--impl); }
+.svc-accent.test  { background: var(--test); }
+.svc-accent.maint { background: var(--maint);}
+.svc-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.svc-name { font-size: 13px; font-weight: 700; color: #fff; line-height: 1.3; }
+.svc-cat {
+  font-family: 'DM Mono', monospace;
+  font-size: 8.5px;
+  padding: 3px 8px;
+  border-radius: 2px;
+  letter-spacing: 1px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  border: 1px solid;
+  font-weight: 500;
+}
+.svc-cat.impl  { color: var(--impl);  border-color: rgba(56,189,248,0.3);  background: var(--impl-g); }
+.svc-cat.test  { color: var(--test);  border-color: rgba(74,222,128,0.3);  background: var(--test-g); }
+.svc-cat.maint { color: var(--maint); border-color: rgba(192,132,252,0.3); background: var(--maint-g);}
+.svc-desc { font-size: 11.5px; color: var(--muted); line-height: 1.55; margin-bottom: 12px; font-weight: 400; }
+.svc-actions { display: flex; flex-direction: column; gap: 5px; }
+.svc-action {
+  display: grid;
+  grid-template-columns: 14px 1fr;
+  gap: 6px;
+  align-items: flex-start;
+  font-size: 11px;
+  color: #8FAEC8;
+  line-height: 1.45;
+  font-weight: 400;
+}
+.svc-action svg { width: 10px; height: 10px; margin-top: 2px; }
+.workflow-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.wf-col-head {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  padding: 9px 14px;
+  border-radius: 4px;
+  text-align: center;
+  margin-bottom: 14px;
+  border: 1px solid;
+  font-weight: 500;
+}
+.wf-col-head.impl  { color: var(--impl);  border-color: rgba(56,189,248,0.3);  background: var(--impl-g); }
+.wf-col-head.test  { color: var(--test);  border-color: rgba(74,222,128,0.3);  background: var(--test-g); }
+.wf-col-head.maint { color: var(--maint); border-color: rgba(192,132,252,0.3); background: var(--maint-g);}
+.wf-steps { display: flex; flex-direction: column; gap: 0; }
+.wf-step {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 14px 16px;
+}
+.wf-step-num {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 1px;
+  margin-bottom: 5px;
+}
+.wf-step-num.impl  { color: var(--impl); }
+.wf-step-num.test  { color: var(--test); }
+.wf-step-num.maint { color: var(--maint);}
+.wf-step-title { font-size: 12px; font-weight: 700; color: #fff; margin-bottom: 5px; }
+.wf-step-body  { font-size: 11px; color: var(--muted); line-height: 1.55; font-weight: 400; }
+.wf-connector {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 24px;
+  position: relative;
+}
+.wf-connector::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 50%;
+  width: 1px; height: 100%;
+  background: var(--border2);
+}
+.wf-connector-arrow {
+  background: var(--panel);
+  border: 1px solid var(--border2);
+  border-radius: 50%;
+  width: 18px; height: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  z-index: 1;
+}
+.wf-connector-arrow svg { width: 10px; height: 10px; color: var(--muted); }
+.cross-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.cross-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition: border-color 0.2s, transform 0.2s;
+}
+.cross-card:hover { border-color: rgba(255,153,0,0.35); transform: translateY(-2px); }
+.cross-dot { width: 7px; height: 7px; background: var(--orange); border-radius: 50%; flex-shrink: 0; }
+.cross-name { font-size: 12px; font-weight: 700; color: #fff; display: flex; align-items: center; gap: 8px; }
+.cross-desc { font-size: 10.5px; color: var(--muted); line-height: 1.5; font-weight: 400; }
+.footer {
+  position: relative;
+  z-index: 1;
+  padding: 28px 64px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.footer-left { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--muted); letter-spacing: 1px; }
+.footer-right { display: flex; align-items: center; gap: 8px; }
+.footer-badge {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  padding: 4px 10px;
+  border-radius: 2px;
+  background: var(--orange-g);
+  border: 1px solid rgba(255,153,0,0.25);
+  color: var(--orange);
+  letter-spacing: 1px;
+}
+@keyframes fadeUp { to { opacity: 1; transform: translateY(0); } }
+.fade-in { opacity: 0; transform: translateY(16px); animation: fadeUp 0.55s ease forwards; }
+.hero    { animation: fadeUp 0.55s ease forwards; }
+.section { animation: fadeUp 0.55s ease forwards; opacity: 0; transform: translateY(16px); }
+.section:nth-child(2) { animation-delay: 0.05s; }
+.section:nth-child(3) { animation-delay: 0.10s; }
+.section:nth-child(4) { animation-delay: 0.15s; }
+.section:nth-child(5) { animation-delay: 0.20s; }
+.section:nth-child(6) { animation-delay: 0.25s; }
+@media (max-width: 900px) {
+  .hero,.section,.footer { padding-left: 24px; padding-right: 24px; }
+  .workflow-grid { grid-template-columns: 1fr; }
+  .cross-grid { grid-template-columns: repeat(2,1fr); }
+  .pipe-row { grid-template-columns: 80px 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero fade-in">
+  <div class="hero-kicker">
+    <div class="hero-kicker-line"></div>
+    <span>High Level Design</span>
+  </div>
+  <h1>AWS Native Services<br>for <em>Software House</em> SDLC</h1>
+  <p class="hero-sub">Mapping AWS native services ke fase Implementation, Testing, dan Maintenance. Workflow, urutan service, dan peran masing-masing service secara end-to-end.</p>
+  <div class="hero-tags">
+    <span class="tag tag-impl">Implementation</span>
+    <span class="tag tag-test">Testing</span>
+    <span class="tag tag-maint">Maintenance</span>
+  </div>
+</div>
+
+<!-- PIPELINE TOPOLOGY -->
+<section class="section">
+  <div class="section-head">
+    <div class="section-head-dot"></div>
+    <h2>Pipeline Topology</h2>
+    <div class="section-head-line"></div>
+  </div>
+  <div class="pipeline">
+    <div class="pipe-row">
+      <div class="pipe-label pipe-label-impl">Implementation</div>
+      <div class="pipe-track">
+        <div class="pipe-node impl"><span class="pipe-dot impl"></span>Amazon Q Developer</div>
+        <span class="pipe-arrow">›</span>
+        <div class="pipe-node impl"><span class="pipe-dot impl"></span>CodeCatalyst</div>
+        <span class="pipe-arrow">›</span>
+        <div class="pipe-node impl"><span class="pipe-dot impl"></span>CodeBuild</div>
+        <span class="pipe-arrow">›</span>
+        <div class="pipe-node impl"><span class="pipe-dot impl"></span>Amazon ECR</div>
+        <span class="pipe-arrow">›</span>
+        <div class="pipe-node impl"><span class="pipe-dot impl"></span>CodeArtifact</div>
+        <span class="pipe-arrow">›</span>
+        <div class="pipe-node impl"><span class="pipe-dot impl"></span>CodePipeline</div>
+      </div>
+    </div>
+    <div class="pipe-divider"></div>
+    <div class="pipe-row">
+      <div class="pipe-label pipe-label-test">Testing</div>
+      <div class="pipe-track">
+        <div class="pipe-node test"><span class="pipe-dot test"></span>CodeBuild (Test)</div>
+        <span class="pipe-arrow">›</span>
+        <div class="pipe-node test"><span class="pipe-dot test"></span>Device Farm</div>
+        <span class="pipe-arrow">›</span>
+        <div class="pipe-node test"><span class="pipe-dot test"></span>AWS X-Ray</div>
+        <span class="pipe-arrow">›</span>
+        <div class="pipe-node test"><span class="pipe-dot test"></span>AWS FIS</div>
+        <span class="pipe-arrow">›</span>
+        <div class="pipe-node test"><span class="pipe-dot test"></span>CloudWatch QA</div>
+        <span class="pipe-arrow">›</span>
+        <div class="pipe-node test"><span class="pipe-dot test"></span>Manual Gate</div>
+      </div>
+    </div>
+    <div class="pipe-divider"></div>
+    <div class="pipe-row">
+      <div class="pipe-label pipe-label-maint">Maintenance</div>
+      <div class="pipe-track">
+        <div class="pipe-node maint"><span class="pipe-dot maint"></span>CodeDeploy</div>
+        <span class="pipe-arrow">›</span>
+        <div class="pipe-node maint"><span class="pipe-dot maint"></span>CloudWatch Prod</div>
+        <span class="pipe-arrow">›</span>
+        <div class="pipe-node maint"><span class="pipe-dot maint"></span>Systems Manager</div>
+        <span class="pipe-arrow">›</span>
+        <div class="pipe-node maint"><span class="pipe-dot maint"></span>AWS Config</div>
+        <span class="pipe-arrow">›</span>
+        <div class="pipe-node maint"><span class="pipe-dot maint"></span>CloudTrail</div>
+        <span class="pipe-arrow">›</span>
+        <div class="pipe-node maint"><span class="pipe-dot maint"></span>GuardDuty</div>
+      </div>
+    </div>
+    <div class="pipe-divider dashed"></div>
+    <div class="pipe-row">
+      <div class="pipe-label pipe-label-shared">Cross-Cutting</div>
+      <div class="pipe-track">
+        <div class="pipe-node shared"><span class="pipe-dot shared"></span>IAM</div>
+        <div class="pipe-node shared"><span class="pipe-dot shared"></span>Secrets Manager</div>
+        <div class="pipe-node shared"><span class="pipe-dot shared"></span>CloudFormation / CDK</div>
+        <div class="pipe-node shared"><span class="pipe-dot shared"></span>Amazon S3</div>
+        <div class="pipe-node shared"><span class="pipe-dot shared"></span>Cost Explorer</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- IMPLEMENTATION -->
+<section class="section">
+  <div class="section-head">
+    <div class="section-head-dot"></div>
+    <h2>Phase 01 - Implementation</h2>
+    <div class="section-head-line"></div>
+  </div>
+  <div class="phase-block">
+    <div class="phase-header impl">
+      <div class="phase-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#38BDF8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>
+        </svg>
+      </div>
+      <div>
+        <div class="phase-title">Implementation</div>
+        <div class="phase-sub">Coding, Build, Artifact Management, Version Control, dan CI</div>
+      </div>
+    </div>
+    <div class="phase-body impl">
+      <div class="services-grid">
+
+        <div class="svc-card impl">
+          <div class="svc-accent impl"></div>
+          <div class="svc-top">
+            <div class="svc-name">Amazon Q Developer</div>
+            <div class="svc-cat impl">AI CODING</div>
+          </div>
+          <div class="svc-desc">AI coding assistant yang terintegrasi langsung di IDE (VS Code, JetBrains). Successor dari CodeWhisperer, powered by Bedrock.</div>
+          <div class="svc-actions">
+            <div class="svc-action"><svg viewBox="0 0 10 10" fill="none"><circle cx="5" cy="5" r="3" fill="#38BDF8" opacity="0.7"/></svg>Real-time code suggestion dan completion</div>
+            <div class="svc-action"><svg viewBox="0 0 10 10" fill="none"><circle cx="5" cy="5" r="3" fill="#38BDF8" opacity="0.7"/></svg>Security vulnerability scanning otomatis saat coding</div>
+            <div class="svc-action"><svg viewBox="0 0 10 10" fill="none"><circle cx="5" cy="5" r="3" fill="#38BDF8" opacity="0.7"/></svg>Code transformation dan migration assist</div>
+            <div class="svc-action"><svg viewBox="0 0 10 10" fill="none"><circle cx="5" cy="5" r="3" fill="#38BDF8" opacity="0.7"/></svg>Generate unit test dan explain existing code</div>
+          </div>
+        </div>
+
+        <div class="svc-card impl">
+          <div class="svc-accent impl"></div>
+          <div class="svc-top">
+            <div class="svc-name">AWS CodeCatalyst</div>
+            <div class="svc-cat impl">DEV PLATFORM</div>
+          </div>
+          <div class="svc-desc">Unified developer platform untuk project management, source repo, CI/CD workflow, dan cloud dev environment dalam satu tempat.</div>
+          <div class="svc-actions">
+            <div class="svc-action"><svg viewBox="0 0 10 10" fill="none"><circle cx="5" cy="5" r="3" fill="#38BDF8" opacity="0.7"/></svg>Git-based source repository hosting</div>
+            <div class="svc-action"><svg viewBox="0 0 10 10" fill="none"><circle cx="5" cy="5" r="3" fill="#38BDF8" opacity="0.7"/></svg>Issue tracking dan sprint planning terintegrasi</div>
+            <div class="svc-action"><svg viewBox="0 0 10 10" fill="none"><circle cx="5" cy="5" r="3" fill="#38BDF8" opacity="0.7"/></svg>Cloud Dev Environment berbasis VSCode</div>
+            <div class="svc-action"><svg viewBox="0 0 10 10" fill="none"><circle cx="5" cy="5" r="3" fill="#38BDF8" opacity="0.7"/></svg>Blueprint untuk bootstrap project dengan best practice</div>
+          </div>
+        </div>
+
+        <div class="svc-card impl">
+          <div class="svc-accent impl"></div>
+          <div class="svc-top">
+            <div class="svc-name">AWS CodeBuild</div>
+            <div class="svc-cat impl">BUILD</div>
+          </div>
+          <div class="svc-desc">Fully managed CI service. Build dan test code secara otomatis tanpa perlu manage server atau build infrastructure sendiri.</div>
+          <div class="svc-actions">
+            <div class="svc-action"><svg viewBox="0 0 10 10" fill="none"><circle cx="5" cy="5" r="3" fill="#38BDF8" opacity="0.7"/></svg>Compile source code dari repo lewat buildspec.yml</div>
+            <div class="svc-action"><svg viewBox="0 0 10 10" fill="none"><circle cx="5" cy="5" r="3" fill="#38BDF8" opacity="0.7"/></svg>Generate artifact: JAR, Docker image, ZIP</div>
+            <div class="svc-action"><svg viewBox="0 0 10 10" fill="none"><circle cx="5" cy="5" r="3" fill="#38BDF8" opacity="0.7"/></svg>Support multi-language: Node, Python, Java, Go</div>
+            <div class="svc-action"><svg viewBox="0 0 10 10" fill="none"><circle cx="5" cy="5" r="3" fill="#38BDF8" opacity="0.7"/></svg>Parallel build untuk mempercepat waktu CI</div>
+          </div>
+        </div>
+
+        <div class="svc-card impl">
+          <div class="svc-accent impl"></div>
+          <div class="svc-top">
+            <div class="svc-name">Amazon ECR</div>
+            <div class="svc-cat impl">CONTAINER</div>
+          </div>
+          <div class="svc-desc">Elastic Container Registry. Managed Docker container image registry yang terintegrasi native dengan ECS dan EKS.</div>
+          <div class="svc-actions">
+            <div class="svc-action"><svg viewBox="0 0 10 10" fill="none"><circle cx="5" cy="5" r="3" fill="#38BDF8" opacity="0.7"/></svg>Push Docker image hasil build dari CodeBuild</div>
+            <div class="svc-action"><svg viewBox="0 0 10 10" fill="none"><circle cx="5" cy="5" r="3" fill="#38BDF8" opacity="0.7"/></svg>Automatic image vulnerability scan via Inspector</div>
+            <div class="svc-action"><svg viewBox="0 0 10 10" fill="none"><circle cx="5" cy="5" r="3" fill="#38BDF8" opacity="0.7"/></svg>Lifecycle policy untuk cleanup image lama otomatis</div>
+            <div class="svc-action"><svg viewBox="0 0 10 10" fill="none"><circle cx="5" cy="5" r="3" fill="#38BDF8" opacity="0.7"/></svg>Private registry dengan IAM access control</div>
+          </div>
+        </div>
+
+        <div class="svc-card impl">
+          <div class="svc-accent impl"></div>
+          <div class="svc-top">
+            <div class="svc-name">AWS CodeArtifact</div>
+            <div class="svc-cat impl">PACKAGES</div>
+          </div>
+          <div class="svc-desc">Managed artifact repository untuk software packages. Support npm, Maven, PyPI, NuGet, dan format package lainnya.</div>
+          <div class="svc-actions">
+            <div class="svc-action"><svg viewBox="0 0 10 10" fill="none"><circle cx="5" cy="5" r="3" fill="#38BDF8" opacity="0.7"/></svg>Host private package repository internal tim</div>
+            <div class="svc-action"><svg viewBox="0 0 10 10" fill="none"><circle cx="5" cy="5" r="3" fill="#38BDF8" opacity="0.7"/></svg>Cache upstream packages dari npm dan PyPI</div>
+            <div class="svc-action"><svg viewBox="0 0 10 10" fill="none"><circle cx="5" cy="5" r="3" fill="#38BDF8" opacity="0.7"/></svg>Versioning dan dependency management terpusat</div>
+            <div class="svc-action"><svg viewBox="0 0 10 10" fill="none"><circle cx="5" cy="5" r="3" fill="#38BDF8" opacity="0.7"/></svg>Integrasi native dengan CodeBuild</div>
+          </div>
+        </div>
+
+        <div class="svc-card impl">
+          <div class="svc-accent impl"></div>
+          <div class="svc-top">
+            <div class="svc-name">CloudFormation / CDK</div>
+            <div class="svc-cat impl">IaC</div>
+          </div>
+          <div class="svc-desc">Infrastructure as Code. Definisikan dan provision semua AWS resource lewat template atau kode TypeScript/Python/Java.</div>
+          <div class="svc-actions">
+            <div class="svc-action"><svg viewBox="0 0 10 10" fill="none"><circle cx="5" cy="5" r="3" fill="#38BDF8" opacity="0.7"/></svg>Provision dev, staging, prod secara konsisten</div>
+            <div class="svc-action"><svg viewBox="0 0 10 10" fill="none"><circle cx="5" cy="5" r="3" fill="#38BDF8" opacity="0.7"/></svg>CDK pakai bahasa TypeScript, Python, Java, Go</div>
+            <div class="svc-action"><svg viewBox="0 0 10 10" fill="none"><circle cx="5" cy="5" r="3" fill="#38BDF8" opacity="0.7"/></svg>Auto rollback saat provisioning gagal</div>
+            <div class="svc-action"><svg viewBox="0 0 10 10" fill="none"><circle cx="5" cy="5" r="3" fill="#38BDF8" opacity="0.7"/></svg>Drift detection untuk catch perubahan manual</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTING -->
+<section class="section">
+  <div class="section-head">
+    <div class="section-head-dot"></div>
+    <h2>Phase 02 - Testing</h2>
+    <div class="section-head-line"></div>
+  </div>
+  <div class="phase-block">
+    <div class="phase-header test">
+      <div class="phase-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#4ADE80" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 3H5a2 2 0 00-2 2v4m6-6h10a2 2 0 012 2v4M9 3v18m0 0h10a2 2 0 002-2V9M9 21H5a2 2 0 01-2-2V9m0 0h18"/>
+        </svg>
+      </div>
+      <div>
+        <div class="phase-title">Testing</div>
+        <div class="phase-sub">Automated Testing, Mobile QA, Distributed Tracing, dan Chaos Engineering</div>
+      </div>
+    </div>
+    <div class="phase-body test">
+      <div class="services-grid">
+
+        <div class="svc-card test">
+          <div class="svc-accent test"></div>
+          <div class="svc-top">
+            <div class="svc-name">CodeBuild (Test Stage)</div>
+            <div class="svc-cat test">UNIT / INTEG</div>
+          </div>
+          <div class="svc-desc">Service yang sama dengan build stage, tapi dipakai di stage berbeda di pipeline. Eksekusi automated test suite.</div>
+          <div class="svc-actions">
+            <div class="svc-action"><svg viewBox="0 0 10 10" fill="none"><circle cx="5" cy="5" r="3" fill="#4ADE80" opacity="0.7"/></svg>Jalankan unit test dan integration test per commit</div>
+            <div class="svc-action"><svg viewBox="0 0 10 10" fill="none"><circle cx="5" cy="5" r="3" fill="#4ADE80" opacity="0.7"/></svg>Generate test report dan code coverage</div>
+            <div class="svc-action"><svg viewBox="0 0 10 10" fill="none"><circle cx="5" cy="5" r="3" fill="#4ADE80" opacity="0.7"/></svg>Fail pipeline jika threshold tidak terpenuhi</div>
+            <div class="svc-action"><svg viewBox="0 0 10 10" fill="none"><circle cx="5" cy="5" r="3" fill="#4ADE80" opacity="0.7"/></svg>Parallel test execution untuk mempercepat</div>
+          </div>
+        </div>
+
+        <div class="svc-card test">
+          <div class="svc-accent test"></div>
+          <div class="svc-top">
+            <div class="svc-name">AWS Device Farm</div>
+            <div class="svc-cat test">MOBILE TEST</div>
+          </div>
+          <div class="svc-desc">Testing aplikasi mobile dan web di real physical devices. Krusial bagi software house yang deliver mobile app ke customer.</div>
+          <div class="svc-actions">
+            <div class="svc-action"><svg viewBox="0 0 10 10" fill="none"><circle cx="5" cy="5" r="3" fill="#4ADE80" opacity="0.7"/></svg>Test di ratusan real Android dan iOS devices</div>
+            <div class="svc-action"><svg viewBox="0 0 10 10" fill="none"><circle cx="5" cy="5" r="3" fill="#4ADE80" opacity="0.7"/></svg>Automated UI test: Appium, Espresso, XCUITest</div>
+            <div class="svc-action"><svg viewBox="0 0 10 10" fill="none"><circle cx="5" cy="5" r="3" fill="#4ADE80" opacity="0.7"/></svg>Screenshot, video, dan log per device per run</div>
+            <div class="svc-action"><svg viewBox="0 0 10 10" fill="none"><circle cx="5" cy="5" r="3" fill="#4ADE80" opacity="0.7"/></svg>Selenium browser testing untuk web app</div>
+          </div>
+        </div>
+
+        <div class="svc-card test">
+          <div class="svc-accent test"></div>
+          <div class="svc-top">
+            <div class="svc-name">AWS X-Ray</div>
+            <div class="svc-cat test">TRACING</div>
+          </div>
+          <div class="svc-desc">Distributed tracing untuk debug dan analisis performa aplikasi microservices dan serverless secara end-to-end.</div>
+          <div class="svc-actions">
+            <div class="svc-action"><svg viewBox="0 0 10 10" fill="none"><circle cx="5" cy="5" r="3" fill="#4ADE80" opacity="0.7"/></svg>Trace request end-to-end lintas semua services</div>
+            <div class="svc-action"><svg viewBox="0 0 10 10" fill="none"><circle cx="5" cy="5" r="3" fill="#4ADE80" opacity="0.7"/></svg>Visual service map untuk lihat dependency antar service</div>
+            <div class="svc-action"><svg viewBox="0 0 10 10" fill="none"><circle cx="5" cy="5" r="3" fill="#4ADE80" opacity="0.7"/></svg>Identifikasi bottleneck dan latency spikes</div>
+            <div class="svc-action"><svg viewBox="0 0 10 10" fill="none"><circle cx="5" cy="5" r="3" fill="#4ADE80" opacity="0.7"/></svg>Root cause analysis untuk error dan slow request</div>
+          </div>
+        </div>
+
+        <div class="svc-card test">
+          <div class="svc-accent test"></div>
+          <div class="svc-top">
+            <div class="svc-name">AWS Fault Injection Service</div>
+            <div class="svc-cat test">CHAOS ENG.</div>
+          </div>
+          <div class="svc-desc">Chaos engineering service. Inject fault terkontrol: CPU stress, network latency, instance termination untuk test resiliency.</div>
+          <div class="svc-actions">
+            <div class="svc-action"><svg viewBox="0 0 10 10" fill="none"><circle cx="5" cy="5" r="3" fill="#4ADE80" opacity="0.7"/></svg>Simulasi instance failure, AZ outage, network issue</div>
+            <div class="svc-action"><svg viewBox="0 0 10 10" fill="none"><circle cx="5" cy="5" r="3" fill="#4ADE80" opacity="0.7"/></svg>Validasi aplikasi tetap berjalan saat ada kegagalan</div>
+            <div class="svc-action"><svg viewBox="0 0 10 10" fill="none"><circle cx="5" cy="5" r="3" fill="#4ADE80" opacity="0.7"/></svg>Pre-defined fault templates untuk skenario umum</div>
+            <div class="svc-action"><svg viewBox="0 0 10 10" fill="none"><circle cx="5" cy="5" r="3" fill="#4ADE80" opacity="0.7"/></svg>Safety guardrails untuk stop experiment otomatis</div>
+          </div>
+        </div>
+
+        <div class="svc-card test">
+          <div class="svc-accent test"></div>
+          <div class="svc-top">
+            <div class="svc-name">Amazon CloudWatch (QA)</div>
+            <div class="svc-cat test">OBSERVABILITY</div>
+          </div>
+          <div class="svc-desc">Monitor metrics dan logs di staging environment selama testing. Catch issues sebelum masuk ke production release.</div>
+          <div class="svc-actions">
+            <div class="svc-action"><svg viewBox="0 0 10 10" fill="none"><circle cx="5" cy="5" r="3" fill="#4ADE80" opacity="0.7"/></svg>Monitor error rate dan latency saat load test</div>
+            <div class="svc-action"><svg viewBox="0 0 10 10" fill="none"><circle cx="5" cy="5" r="3" fill="#4ADE80" opacity="0.7"/></svg>Logs Insights untuk ad-hoc log querying</div>
+            <div class="svc-action"><svg viewBox="0 0 10 10" fill="none"><circle cx="5" cy="5" r="3" fill="#4ADE80" opacity="0.7"/></svg>Set baseline metrics sebelum production</div>
+            <div class="svc-action"><svg viewBox="0 0 10 10" fill="none"><circle cx="5" cy="5" r="3" fill="#4ADE80" opacity="0.7"/></svg>Synthetics Canary untuk automated E2E flow</div>
+          </div>
+        </div>
+
+        <div class="svc-card test">
+          <div class="svc-accent test"></div>
+          <div class="svc-top">
+            <div class="svc-name">AWS CodePipeline</div>
+            <div class="svc-cat test">ORCHESTRATION</div>
+          </div>
+          <div class="svc-desc">CI/CD pipeline orchestrator yang menghubungkan semua stage: dari source, build, test, staging, hingga ke production.</div>
+          <div class="svc-actions">
+            <div class="svc-action"><svg viewBox="0 0 10 10" fill="none"><circle cx="5" cy="5" r="3" fill="#4ADE80" opacity="0.7"/></svg>Orkestrasi: Source, Build, Test, Staging, Production</div>
+            <div class="svc-action"><svg viewBox="0 0 10 10" fill="none"><circle cx="5" cy="5" r="3" fill="#4ADE80" opacity="0.7"/></svg>Manual approval gate sebelum promote ke production</div>
+            <div class="svc-action"><svg viewBox="0 0 10 10" fill="none"><circle cx="5" cy="5" r="3" fill="#4ADE80" opacity="0.7"/></svg>Pipeline didefinisikan sebagai CloudFormation / CDK</div>
+            <div class="svc-action"><svg viewBox="0 0 10 10" fill="none"><circle cx="5" cy="5" r="3" fill="#4ADE80" opacity="0.7"/></svg>Integrasi dengan GitHub, CodeCatalyst, S3</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MAINTENANCE -->
+<section class="section">
+  <div class="section-head">
+    <div class="section-head-dot"></div>
+    <h2>Phase 03 - Maintenance</h2>
+    <div class="section-head-line"></div>
+  </div>
+  <div class="phase-block">
+    <div class="phase-header maint">
+      <div class="phase-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#C084FC" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M19.07 4.93a10 10 0 010 14.14M4.93 4.93a10 10 0 000 14.14"/>
+          <path d="M17.66 6.34a8 8 0 010 11.31M6.34 6.34a8 8 0 000 11.32"/>
+        </svg>
+      </div>
+      <div>
+        <div class="phase-title">Maintenance</div>
+        <div class="phase-sub">Deployment, Monitoring, Patching, Security, Compliance, dan Incident Response</div>
+      </div>
+    </div>
+    <div class="phase-body maint">
+      <div class="services-grid">
+
+        <div class="svc-card maint">
+          <div class="svc-accent maint"></div>
+          <div class="svc-top">
+            <div class="svc-name">AWS CodeDeploy</div>
+            <div class="svc-cat maint">DEPLOYMENT</div>
+          </div>
+          <div class="svc-desc">Automated deployment ke EC2, Lambda, ECS, atau on-premise. Support strategi deployment yang aman dengan auto rollback.</div>
+          <div class="svc-actions">
+            <div class="svc-action"><svg viewBox="0 0 10 10" fill="none"><circle cx="5" cy="5" r="3" fill="#C084FC" opacity="0.7"/></svg>Blue/green deployment untuk zero-downtime release</div>
+            <div class="svc-action"><svg viewBox="0 0 10 10" fill="none"><circle cx="5" cy="5" r="3" fill="#C084FC" opacity="0.7"/></svg>Canary deployment: rollout bertahap ke persentase user</div>
+            <div class="svc-action"><svg viewBox="0 0 10 10" fill="none"><circle cx="5" cy="5" r="3" fill="#C084FC" opacity="0.7"/></svg>Auto rollback jika CloudWatch alarm terpicu</div>
+            <div class="svc-action"><svg viewBox="0 0 10 10" fill="none"><circle cx="5" cy="5" r="3" fill="#C084FC" opacity="0.7"/></svg>Lifecycle hooks: before/after install, validate</div>
+          </div>
+        </div>
+
+        <div class="svc-card maint">
+          <div class="svc-accent maint"></div>
+          <div class="svc-top">
+            <div class="svc-name">Amazon CloudWatch</div>
+            <div class="svc-cat maint">MONITORING</div>
+          </div>
+          <div class="svc-desc">Full-stack observability platform: metrics, logs, traces, dan alarms. Core untuk operations dan deteksi insiden production.</div>
+          <div class="svc-actions">
+            <div class="svc-action"><svg viewBox="0 0 10 10" fill="none"><circle cx="5" cy="5" r="3" fill="#C084FC" opacity="0.7"/></svg>Dashboard real-time: CPU, memory, error rate, latency</div>
+            <div class="svc-action"><svg viewBox="0 0 10 10" fill="none"><circle cx="5" cy="5" r="3" fill="#C084FC" opacity="0.7"/></svg>Alarm terhubung ke SNS dan Auto Scaling</div>
+            <div class="svc-action"><svg viewBox="0 0 10 10" fill="none"><circle cx="5" cy="5" r="3" fill="#C084FC" opacity="0.7"/></svg>Centralized log aggregation dari semua services</div>
+            <div class="svc-action"><svg viewBox="0 0 10 10" fill="none"><circle cx="5" cy="5" r="3" fill="#C084FC" opacity="0.7"/></svg>Application Insights untuk anomaly detection otomatis</div>
+          </div>
+        </div>
+
+        <div class="svc-card maint">
+          <div class="svc-accent maint"></div>
+          <div class="svc-top">
+            <div class="svc-name">AWS Systems Manager</div>
+            <div class="svc-cat maint">OPS MGMT</div>
+          </div>
+          <div class="svc-desc">Suite manajemen operasional: patching, konfigurasi, secrets, dan remote execution ke seluruh fleet instances.</div>
+          <div class="svc-actions">
+            <div class="svc-action"><svg viewBox="0 0 10 10" fill="none"><circle cx="5" cy="5" r="3" fill="#C084FC" opacity="0.7"/></svg>Patch Manager untuk auto-patch OS dan software</div>
+            <div class="svc-action"><svg viewBox="0 0 10 10" fill="none"><circle cx="5" cy="5" r="3" fill="#C084FC" opacity="0.7"/></svg>Parameter Store untuk manage config dan credentials</div>
+            <div class="svc-action"><svg viewBox="0 0 10 10" fill="none"><circle cx="5" cy="5" r="3" fill="#C084FC" opacity="0.7"/></svg>Session Manager: secure shell tanpa SSH atau bastion</div>
+            <div class="svc-action"><svg viewBox="0 0 10 10" fill="none"><circle cx="5" cy="5" r="3" fill="#C084FC" opacity="0.7"/></svg>Run Command untuk eksekusi script di fleet</div>
+          </div>
+        </div>
+
+        <div class="svc-card maint">
+          <div class="svc-accent maint"></div>
+          <div class="svc-top">
+            <div class="svc-name">AWS Config</div>
+            <div class="svc-cat maint">COMPLIANCE</div>
+          </div>
+          <div class="svc-desc">Track dan evaluasi konfigurasi resource AWS terhadap compliance rules. Full audit trail perubahan konfigurasi.</div>
+          <div class="svc-actions">
+            <div class="svc-action"><svg viewBox="0 0 10 10" fill="none"><circle cx="5" cy="5" r="3" fill="#C084FC" opacity="0.7"/></svg>Continuous recording kondisi resource configuration</div>
+            <div class="svc-action"><svg viewBox="0 0 10 10" fill="none"><circle cx="5" cy="5" r="3" fill="#C084FC" opacity="0.7"/></svg>Config Rules untuk enforce organizational policy</div>
+            <div class="svc-action"><svg viewBox="0 0 10 10" fill="none"><circle cx="5" cy="5" r="3" fill="#C084FC" opacity="0.7"/></svg>Alert saat resource menjadi non-compliant</div>
+            <div class="svc-action"><svg viewBox="0 0 10 10" fill="none"><circle cx="5" cy="5" r="3" fill="#C084FC" opacity="0.7"/></svg>Historical configuration timeline untuk audit</div>
+          </div>
+        </div>
+
+        <div class="svc-card maint">
+          <div class="svc-accent maint"></div>
+          <div class="svc-top">
+            <div class="svc-name">AWS CloudTrail</div>
+            <div class="svc-cat maint">AUDIT</div>
+          </div>
+          <div class="svc-desc">Log semua API call di AWS account. Audit trail lengkap untuk keperluan security, compliance, dan forensics.</div>
+          <div class="svc-actions">
+            <div class="svc-action"><svg viewBox="0 0 10 10" fill="none"><circle cx="5" cy="5" r="3" fill="#C084FC" opacity="0.7"/></svg>Record semua API activity: who, what, when, from where</div>
+            <div class="svc-action"><svg viewBox="0 0 10 10" fill="none"><circle cx="5" cy="5" r="3" fill="#C084FC" opacity="0.7"/></svg>Simpan log ke S3 untuk long-term retention</div>
+            <div class="svc-action"><svg viewBox="0 0 10 10" fill="none"><circle cx="5" cy="5" r="3" fill="#C084FC" opacity="0.7"/></svg>Integrasi CloudWatch untuk alert suspicious activity</div>
+            <div class="svc-action"><svg viewBox="0 0 10 10" fill="none"><circle cx="5" cy="5" r="3" fill="#C084FC" opacity="0.7"/></svg>Wajib untuk compliance SOC 2 dan PCI-DSS</div>
+          </div>
+        </div>
+
+        <div class="svc-card maint">
+          <div class="svc-accent maint"></div>
+          <div class="svc-top">
+            <div class="svc-name">Amazon GuardDuty</div>
+            <div class="svc-cat maint">THREAT DETECT</div>
+          </div>
+          <div class="svc-desc">Managed threat detection berbasis ML. Analisis CloudTrail, VPC Flow Logs, dan DNS logs secara otomatis tanpa agent.</div>
+          <div class="svc-actions">
+            <div class="svc-action"><svg viewBox="0 0 10 10" fill="none"><circle cx="5" cy="5" r="3" fill="#C084FC" opacity="0.7"/></svg>Deteksi unauthorized access, crypto-mining, data exfil</div>
+            <div class="svc-action"><svg viewBox="0 0 10 10" fill="none"><circle cx="5" cy="5" r="3" fill="#C084FC" opacity="0.7"/></svg>ML-based anomaly detection pada behavior akun</div>
+            <div class="svc-action"><svg viewBox="0 0 10 10" fill="none"><circle cx="5" cy="5" r="3" fill="#C084FC" opacity="0.7"/></svg>Findings otomatis ke Security Hub dan SNS</div>
+            <div class="svc-action"><svg viewBox="0 0 10 10" fill="none"><circle cx="5" cy="5" r="3" fill="#C084FC" opacity="0.7"/></svg>Malware protection untuk EC2 dan ECS workloads</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WORKFLOW -->
+<section class="section">
+  <div class="section-head">
+    <div class="section-head-dot"></div>
+    <h2>End-to-End Workflow</h2>
+    <div class="section-head-line"></div>
+  </div>
+  <div class="workflow-grid">
+
+    <div>
+      <div class="wf-col-head impl">Implementation Flow</div>
+      <div class="wf-steps">
+        <div class="wf-step">
+          <div class="wf-step-num impl">STEP 01</div>
+          <div class="wf-step-title">Developer Coding</div>
+          <div class="wf-step-body">Amazon Q Developer suggest code secara real-time di IDE. Developer push ke CodeCatalyst repo setelah selesai coding dan review.</div>
+        </div>
+        <div class="wf-connector"><div class="wf-connector-arrow"><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 2v6M2 6l3 3 3-3"/></svg></div></div>
+        <div class="wf-step">
+          <div class="wf-step-num impl">STEP 02</div>
+          <div class="wf-step-title">Pipeline Trigger</div>
+          <div class="wf-step-body">Git push ke repo trigger CodePipeline secara otomatis. Source stage selesai dan build sequence dimulai segera.</div>
+        </div>
+        <div class="wf-connector"><div class="wf-connector-arrow"><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 2v6M2 6l3 3 3-3"/></svg></div></div>
+        <div class="wf-step">
+          <div class="wf-step-num impl">STEP 03</div>
+          <div class="wf-step-title">Build dan Package</div>
+          <div class="wf-step-body">CodeBuild pull dependencies dari CodeArtifact, compile code, build Docker image, dan push image ke ECR.</div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="wf-col-head test">Testing Flow</div>
+      <div class="wf-steps">
+        <div class="wf-step">
+          <div class="wf-step-num test">STEP 04</div>
+          <div class="wf-step-title">Automated Tests</div>
+          <div class="wf-step-body">CodeBuild jalankan unit test dan integration test. Pipeline gagal otomatis jika coverage atau pass-rate threshold tidak terpenuhi.</div>
+        </div>
+        <div class="wf-connector"><div class="wf-connector-arrow"><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 2v6M2 6l3 3 3-3"/></svg></div></div>
+        <div class="wf-step">
+          <div class="wf-step-num test">STEP 05</div>
+          <div class="wf-step-title">Mobile dan E2E Test</div>
+          <div class="wf-step-body">Device Farm jalankan UI test di real physical devices. X-Ray trace request untuk cari bottleneck dan latency issue.</div>
+        </div>
+        <div class="wf-connector"><div class="wf-connector-arrow"><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 2v6M2 6l3 3 3-3"/></svg></div></div>
+        <div class="wf-step">
+          <div class="wf-step-num test">STEP 06</div>
+          <div class="wf-step-title">Staging Validation</div>
+          <div class="wf-step-body">FIS inject fault untuk tes resiliency. CloudWatch monitor error rate. Manual approval gate aktif sebelum promote ke production.</div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="wf-col-head maint">Maintenance Flow</div>
+      <div class="wf-steps">
+        <div class="wf-step">
+          <div class="wf-step-num maint">STEP 07</div>
+          <div class="wf-step-title">Production Deploy</div>
+          <div class="wf-step-body">CodeDeploy pakai blue/green strategy untuk zero-downtime. Auto rollback langsung aktif jika CloudWatch alarm terpicu.</div>
+        </div>
+        <div class="wf-connector"><div class="wf-connector-arrow"><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 2v6M2 6l3 3 3-3"/></svg></div></div>
+        <div class="wf-step">
+          <div class="wf-step-num maint">STEP 08</div>
+          <div class="wf-step-title">Continuous Ops</div>
+          <div class="wf-step-body">CloudWatch monitor production. SSM Patch Manager patch OS. GuardDuty detect threats. Config enforce compliance rules.</div>
+        </div>
+        <div class="wf-connector"><div class="wf-connector-arrow"><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 2v6M2 6l3 3 3-3"/></svg></div></div>
+        <div class="wf-step">
+          <div class="wf-step-num maint">STEP 09</div>
+          <div class="wf-step-title">Optimize dan Iterate</div>
+          <div class="wf-step-body">Trusted Advisor surfacing cost dan security rekomendasi. Auto Scaling tune kapasitas. Feedback loop kembali ke planning.</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- CROSS-CUTTING -->
+<section class="section">
+  <div class="section-head">
+    <div class="section-head-dot"></div>
+    <h2>Cross-Cutting Services</h2>
+    <div class="section-head-line"></div>
+  </div>
+  <p style="font-size:13px;color:var(--muted);margin-bottom:24px;font-weight:400;max-width:540px;line-height:1.6;">Services ini aktif di semua fase SDLC. Bukan milik satu fase tertentu, tapi menjadi fondasi yang mengikat seluruh pipeline.</p>
+  <div class="cross-grid">
+    <div class="cross-card"><div class="cross-name"><div class="cross-dot"></div>AWS IAM</div><div class="cross-desc">Identity dan access control untuk semua service. Prinsip least privilege di seluruh pipeline.</div></div>
+    <div class="cross-card"><div class="cross-name"><div class="cross-dot"></div>AWS Secrets Manager</div><div class="cross-desc">Penyimpanan aman untuk API keys, database credentials, dan token yang dipakai lintas services.</div></div>
+    <div class="cross-card"><div class="cross-name"><div class="cross-dot"></div>AWS KMS</div><div class="cross-desc">Manajemen encryption key untuk data at rest dan in transit di seluruh layanan AWS.</div></div>
+    <div class="cross-card"><div class="cross-name"><div class="cross-dot"></div>Amazon Inspector</div><div class="cross-desc">Vulnerability scanning otomatis untuk container images di ECR dan EC2 instances.</div></div>
+    <div class="cross-card"><div class="cross-name"><div class="cross-dot"></div>Amazon S3</div><div class="cross-desc">Storage untuk artifact build, log file, backup, dan static asset yang dihasilkan pipeline.</div></div>
+    <div class="cross-card"><div class="cross-name"><div class="cross-dot"></div>Amazon CloudFront</div><div class="cross-desc">CDN untuk distribusi static asset dan web application delivery ke end user.</div></div>
+    <div class="cross-card"><div class="cross-name"><div class="cross-dot"></div>Amazon SNS</div><div class="cross-desc">Notification dan alerting channel yang dipakai monitoring, alarm, dan security findings.</div></div>
+    <div class="cross-card"><div class="cross-name"><div class="cross-dot"></div>AWS Cost Explorer</div><div class="cross-desc">Monitor, analisis, dan forecast cloud spend dari seluruh operasional SDLC pipeline.</div></div>
+    <div class="cross-card"><div class="cross-name"><div class="cross-dot"></div>AWS Budgets</div><div class="cross-desc">Alert otomatis ketika pengeluaran cloud melebihi threshold yang sudah ditentukan.</div></div>
+    <div class="cross-card"><div class="cross-name"><div class="cross-dot"></div>AWS Trusted Advisor</div><div class="cross-desc">Rekomendasi real-time untuk optimasi cost, security, performance, dan fault tolerance.</div></div>
+    <div class="cross-card"><div class="cross-name"><div class="cross-dot"></div>AWS Organizations</div><div class="cross-desc">Multi-account governance dan policy enforcement untuk struktur akun software house.</div></div>
+    <div class="cross-card"><div class="cross-name"><div class="cross-dot"></div>AWS Security Hub</div><div class="cross-desc">Centralized aggregation findings dari GuardDuty, Inspector, Config, dan layanan security lainnya.</div></div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<div class="footer">
+  <div class="footer-left">AWS Native Services SDLC HLD &nbsp;|&nbsp; Software House Reference Architecture &nbsp;|&nbsp; Based on AWS Official Documentation</div>
+  <div class="footer-right">
+    <span class="footer-badge">IMPLEMENTATION</span>
+    <span class="footer-badge">TESTING</span>
+    <span class="footer-badge">MAINTENANCE</span>
+  </div>
+</div>
+
+</body>
+</html>
